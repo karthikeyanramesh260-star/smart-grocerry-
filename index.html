@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FreshMart Grocery is an imaginary online supermarket platform providing customers with fresh products, smart cart management, and seamless payments.">
+  <title>FreshMart Grocery - Online Supermarket</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- DB Connection Indicator (Toggles between Local Mock and Server Mode) -->
+  <div id="db-indicator" class="db-indicator indicator-server">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+    <span id="db-indicator-text">Connected to FreshMart Server Database</span>
+  </div>
+
+  <!-- HEADER / NAVIGATION -->
+  <header class="glass-panel">
+    <div class="container navbar">
+      <!-- Logo -->
+      <a href="#" id="nav-logo" class="logo">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+        </svg>
+        FreshMart
+      </a>
+
+      <!-- Search Bar -->
+      <div class="search-container">
+        <input type="text" id="search-input" class="search-bar" placeholder="Search fresh products, brands, or categories...">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      </div>
+
+      <!-- Navigation Actions -->
+      <div class="nav-actions">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle-btn" class="nav-btn" title="Toggle Theme">
+          <!-- Moon Icon -->
+          <svg id="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+          <!-- Sun Icon -->
+          <svg id="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        </button>
+
+        <!-- Wishlist -->
+        <button id="wishlist-toggle-btn" class="nav-btn" title="Wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+          <span id="wishlist-badge" class="badge" style="display:none;">0</span>
+        </button>
+
+        <!-- Cart Toggle -->
+        <button id="cart-toggle-btn" class="nav-btn" title="Shopping Cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
+          <span id="cart-badge" class="badge" style="display:none;">0</span>
+        </button>
+
+        <!-- User Profile Dropdown -->
+        <div id="user-menu" class="user-menu-wrapper">
+          <button id="auth-btn" class="btn-primary" style="padding: 10px 20px;">Login / Sign Up</button>
+          <div id="user-profile-trigger" class="user-menu-trigger" style="display:none; cursor:pointer;">
+            <div id="user-avatar" class="avatar">U</div>
+            <span id="user-display-name" class="username">Guest</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO BANNER SECTION -->
+  <section id="hero-banner-section" class="container hero-section">
+    <div class="hero-banner">
+      <div class="hero-content">
+        <div class="hero-tagline">Fresh Food, Fast Delivery</div>
+        <h1 class="hero-title">Your Daily Grocery, <br>Delivered <span>Fresh & Fast</span></h1>
+        <p class="hero-subtitle">Get the best quality fruits, vegetables, dairy products, household essentials, and more delivered right to your doorstep.</p>
+        <button id="hero-cta-btn" class="btn-primary">
+          Shop Now
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+      <div class="hero-image-container">
+        <!-- SVG illustration or placeholder -->
+        <svg viewBox="0 0 500 400" width="100%" height="auto" style="filter: drop-shadow(var(--shadow-md));">
+          <defs>
+            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#34d399;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
+            </linearGradient>
+            <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#d97706;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <!-- Grocery Bag -->
+          <path d="M120 180h260v180c0 10-10 20-20 20H140c-10 0-20-10-20-20V180z" fill="#fbcfe8" opacity="0.3" />
+          <path d="M140 180h220l-10-100H150l-10 100z" fill="#f87171" opacity="0.8" />
+          <!-- Basket Handle -->
+          <path d="M200 80c0-30 20-50 50-50s50 20 50 50" fill="none" stroke="#dc2626" stroke-width="12" stroke-linecap="round" />
+          <!-- Fruit Items (Apple) -->
+          <circle cx="200" cy="220" r="50" fill="url(#grad1)" />
+          <path d="M200 170c0-10 10-15 15-15" fill="none" stroke="#047857" stroke-width="6" stroke-linecap="round" />
+          <circle cx="300" cy="240" r="55" fill="url(#grad2)" />
+          <!-- Orange Leaf -->
+          <path d="M305 185c5-10 15-10 15-10s-5 15-15 15" fill="#d97706" />
+        </svg>
+      </div>
+      <div class="hero-bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CATALOG VIEW -->
+  <main id="main-catalog-view" class="container main-layout">
+    <!-- Category Sidebar -->
+    <aside class="sidebar glass-panel">
+      <h2 class="sidebar-title">Categories</h2>
+      <ul id="category-sidebar-list" class="category-list">
+        <!-- Loaded via JavaScript -->
+        <li class="category-item active"><button data-category="all"><span class="category-name">All Products</span></button></li>
+      </ul>
+    </aside>
+
+    <!-- Product Grid & Search Results -->
+    <section class="products-section">
+      <div class="products-section-header">
+        <h2 id="catalog-section-title" class="section-title">All Products</h2>
+        <div class="product-filters">
+          <select id="sort-select" class="filter-select">
+            <option value="default">Sort: Default</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Grid wrapper -->
+      <div id="product-grid" class="product-grid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- CHECKOUT VIEW (Hidden by default) -->
+  <main id="checkout-view" class="container" style="display:none; padding-top:40px; margin-bottom:60px;">
+    <h2>Checkout Details</h2>
+    <div class="checkout-grid">
+      <!-- Checkout Form -->
+      <div class="checkout-form-container">
+        <!-- Section 1: Delivery Details -->
+        <div class="checkout-card glass-panel">
+          <h3 class="checkout-title"><span>1</span> Delivery Address</h3>
+          <form id="checkout-address-form">
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label for="checkout-name">Full Name *</label>
+                <input type="text" id="checkout-name" class="form-input" required placeholder="John Doe">
+              </div>
+              <div class="form-group">
+                <label for="checkout-phone">Mobile Number *</label>
+                <input type="tel" id="checkout-phone" class="form-input" required placeholder="1234567890">
+              </div>
+              <div class="form-group">
+                <label for="checkout-email">Email Address *</label>
+                <input type="email" id="checkout-email" class="form-input" required placeholder="john@example.com">
+              </div>
+              <div class="form-group full-width">
+                <label for="checkout-address">Delivery Address *</label>
+                <input type="text" id="checkout-address" class="form-input" required placeholder="Apartment, Street Address">
+              </div>
+              <div class="form-group">
+                <label for="checkout-city">City *</label>
+                <input type="text" id="checkout-city" class="form-input" required placeholder="Austin">
+              </div>
+              <div class="form-group">
+                <label for="checkout-state">State *</label>
+                <input type="text" id="checkout-state" class="form-input" required placeholder="Texas">
+              </div>
+              <div class="form-group">
+                <label for="checkout-postal">Postal Code *</label>
+                <input type="text" id="checkout-postal" class="form-input" required placeholder="78701">
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Section 2: Payment Method -->
+        <div class="checkout-card glass-panel">
+          <h3 class="checkout-title"><span>2</span> Select Payment Method</h3>
+          <div id="payment-methods-selector" class="payment-methods">
+            <div class="payment-option active" data-method="Credit Card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
+              <span>Credit Card</span>
+            </div>
+            <div class="payment-option" data-method="Debit Card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
+              <span>Debit Card</span>
+            </div>
+            <div class="payment-option" data-method="UPI">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <span>UPI Pay</span>
+            </div>
+            <div class="payment-option" data-method="Net Banking">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="12" x="2" y="6" rx="2"></rect><path d="M12 12h.01"></path><path d="M17 12h.01"></path><path d="M7 12h.01"></path></svg>
+              <span>Net Banking</span>
+            </div>
+            <div class="payment-option" data-method="Cash on Delivery">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+              <span>Cash on Delivery</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkout Summary Sidebar -->
+      <div class="checkout-summary-container">
+        <div class="order-summary-card glass-panel">
+          <h3 style="margin-bottom: 20px;">Order Summary</h3>
+          <div id="checkout-items-summary" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px; max-height:220px; overflow-y:auto; padding-right:6px;">
+            <!-- Rendered in app.js -->
+          </div>
+          <div class="cart-summary" style="border-top: 1px solid var(--glass-border); padding-top:16px;">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="checkout-subtotal">$0.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Delivery Fee</span>
+              <span id="checkout-delivery">$5.00</span>
+            </div>
+            <div class="summary-row" id="checkout-discount-row" style="display:none; color:var(--primary);">
+              <span>Discount</span>
+              <span id="checkout-discount">-$0.00</span>
+            </div>
+            <div class="summary-row total">
+              <span>Grand Total</span>
+              <span id="checkout-grand-total">$0.00</span>
+            </div>
+          </div>
+          <button id="place-order-btn" class="btn-checkout" style="margin-top: 16px;">Place Order & Pay</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ORDER TRACKING VIEW (Hidden by default) -->
+  <main id="order-tracking-view" class="container" style="display:none; padding-top:40px; margin-bottom:60px;">
+    <div class="tracking-wrapper glass-panel">
+      <div class="tracking-header">
+        <div>
+          <h2>Order #<span id="track-order-id">10001</span></h2>
+          <p style="color:var(--text-secondary); margin-top:6px;">Placed on <span id="track-order-date">June 15, 2026</span></p>
+        </div>
+        <div style="text-align: right;">
+          <h3 style="color:var(--primary); font-size:24px;" id="track-order-total">$0.00</h3>
+          <p style="color:var(--text-muted); margin-top:6px;">Payment: <span id="track-payment-method">UPI</span> (<span id="track-payment-status">Paid</span>)</p>
+        </div>
+      </div>
+
+      <!-- Timeline tracker -->
+      <div class="tracking-timeline">
+        <div class="timeline-step completed" id="step-placed">
+          <div class="timeline-dot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg>
+          </div>
+          <span class="timeline-label">Order Placed</span>
+        </div>
+        <div class="timeline-step" id="step-packed">
+          <div class="timeline-dot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg>
+          </div>
+          <span class="timeline-label">Packed</span>
+        </div>
+        <div class="timeline-step" id="step-shipped">
+          <div class="timeline-dot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg>
+          </div>
+          <span class="timeline-label">Out for Delivery</span>
+        </div>
+        <div class="timeline-step" id="step-delivered">
+          <div class="timeline-dot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg>
+          </div>
+          <span class="timeline-label">Delivered</span>
+        </div>
+      </div>
+
+      <!-- Details Grid -->
+      <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:30px; border-top:1px solid var(--glass-border); padding-top:30px;">
+        <div>
+          <h3 style="margin-bottom:16px;">Items Ordered</h3>
+          <div id="track-order-items" style="display:flex; flex-direction:column; gap:12px;">
+            <!-- Rendered via app.js -->
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:16px;">Delivery Details</h3>
+          <div style="background:var(--bg-primary); padding:20px; border-radius:var(--radius-md); font-size:14px; line-height:1.6;">
+            <p><strong>Name:</strong> <span id="track-delivery-name">John Doe</span></p>
+            <p><strong>Phone:</strong> <span id="track-delivery-phone">1234567890</span></p>
+            <p><strong>Address:</strong> <span id="track-delivery-address">123 App St, Apt 4B</span></p>
+            <p><strong>City/State:</strong> <span id="track-delivery-city-state">Austin, TX</span></p>
+            <p><strong>Postal Code:</strong> <span id="track-delivery-postal">78701</span></p>
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--glass-border);">
+              <p><strong>Transaction ID:</strong> <span id="track-txn-id">TXN-ABC123XYZ</span></p>
+            </div>
+          </div>
+          <button id="track-back-to-catalog" class="btn-primary" style="margin-top:20px; width:100%; justify-content:center;">Continue Shopping</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ADMIN VIEW (Hidden by default) -->
+  <main id="admin-view" class="container" style="display:none; padding-top:40px; margin-bottom:60px;">
+    <h2>Admin Management Dashboard</h2>
+    <div class="admin-grid">
+      <!-- Admin Sidebar Nav -->
+      <aside class="admin-nav glass-panel">
+        <ul class="category-list">
+          <li id="admin-nav-analytics" class="category-item active"><button>Analytics & Sales</button></li>
+          <li id="admin-nav-inventory" class="category-item"><button>Inventory</button></li>
+          <li id="admin-nav-orders" class="category-item"><button>Orders</button></li>
+          <li id="admin-nav-customers" class="category-item"><button>Customers</button></li>
+        </ul>
+        <button id="admin-exit-btn" class="btn-primary" style="width:100%; margin-top:30px; background:var(--bg-tertiary); color:var(--text-primary); justify-content:center;">Exit Admin Mode</button>
+      </aside>
+
+      <!-- Admin Content Panel -->
+      <section class="admin-content-panel">
+        <!-- 1. ANALYTICS & DASHBOARD TAB -->
+        <div id="admin-tab-analytics">
+          <div class="admin-stats-row">
+            <div class="stat-card glass-panel">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+              </div>
+              <div class="stat-info">
+                <span id="stat-total-orders" class="stat-value">0</span>
+                <span class="stat-label">Total Orders</span>
+              </div>
+            </div>
+            <div class="stat-card glass-panel">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="1" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span id="stat-total-revenue" class="stat-value">$0.00</span>
+                <span class="stat-label">Revenue Generated</span>
+              </div>
+            </div>
+            <div class="stat-card glass-panel">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span id="stat-total-customers" class="stat-value">0</span>
+                <span class="stat-label">Registered Customers</span>
+              </div>
+            </div>
+            <div class="stat-card glass-panel">
+              <div class="stat-icon" style="color:var(--danger); background:rgba(239, 68, 68, 0.1);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" x2="12" y1="9" y2="13"></line><line x1="12" x2="12.01" y1="17" y2="17"></line></svg>
+              </div>
+              <div class="stat-info">
+                <span id="stat-low-stock" class="stat-value">0</span>
+                <span class="stat-label">Low Stock Products</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-charts-grid">
+            <div class="chart-card glass-panel">
+              <h4 class="chart-title">Revenue Contribution by Category</h4>
+              <div id="category-chart-container" style="display:flex; justify-content:center; align-items:center; height:220px;">
+                <!-- Dynamically Rendered SVG Pie/Bar Chart -->
+              </div>
+            </div>
+            <div class="chart-card glass-panel">
+              <h4 class="chart-title">Recent Customer Orders</h4>
+              <div id="recent-orders-list-container" style="display:flex; flex-direction:column; gap:12px; height:220px; overflow-y:auto;">
+                <!-- Loaded Dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. INVENTORY TAB -->
+        <div id="admin-tab-inventory" style="display:none;">
+          <div class="admin-table-card glass-panel">
+            <div class="table-header-row">
+              <h3>Product Inventory</h3>
+              <button id="admin-add-product-btn" class="btn-add">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
+                Add Product
+              </button>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Product Name</th>
+                    <th>Brand</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Weight</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-inventory-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ORDERS TAB -->
+        <div id="admin-tab-orders" style="display:none;">
+          <div class="admin-table-card glass-panel">
+            <div class="table-header-row">
+              <h3>All Store Orders</h3>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer Name</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-orders-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. CUSTOMERS TAB -->
+        <div id="admin-tab-customers" style="display:none;">
+          <div class="admin-table-card glass-panel">
+            <div class="table-header-row">
+              <h3>Registered Customers</h3>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City / State</th>
+                    <th>Reg Date</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-customers-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- SHOPPING CART PANEL OVERLAY -->
+  <div id="cart-backdrop" class="backdrop"></div>
+  <div id="cart-panel" class="overlay-panel glass-panel">
+    <div class="panel-header">
+      <h3 class="panel-title">Shopping Cart (<span id="cart-panel-count">0</span>)</h3>
+      <button id="cart-close-btn" class="close-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="panel-body">
+      <div id="cart-items-container" class="cart-items-list">
+        <!-- Cart Items list loaded here -->
+        <div style="text-align:center; padding:40px 0; color:var(--text-muted);">
+          <p>Your shopping cart is empty.</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel-footer" id="cart-panel-footer">
+      <div class="coupon-container">
+        <input type="text" id="coupon-input" class="coupon-input" placeholder="Promo code (e.g. FRESH20)">
+        <button id="apply-coupon-btn" class="btn-coupon">Apply</button>
+      </div>
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">$0.00</span>
+        </div>
+        <div class="summary-row" id="cart-coupon-row" style="display:none; color:var(--primary);">
+          <span>Discount (<span id="cart-coupon-label">FRESH20</span>)</span>
+          <span id="cart-discount">-$0.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Grand Total</span>
+          <span id="cart-grand-total">$0.00</span>
+        </div>
+      </div>
+      <button id="cart-proceed-btn" class="btn-checkout">Proceed to Checkout</button>
+    </div>
+  </div>
+
+  <!-- WISHLIST PANEL OVERLAY -->
+  <div id="wishlist-backdrop" class="backdrop"></div>
+  <div id="wishlist-panel" class="overlay-panel glass-panel">
+    <div class="panel-header">
+      <h3 class="panel-title">My Wishlist</h3>
+      <button id="wishlist-close-btn" class="close-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="panel-body">
+      <div id="wishlist-items-container" class="cart-items-list">
+        <!-- Wishlist items load here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL (Login/Registration) -->
+  <div id="auth-backdrop" class="backdrop"></div>
+  <div id="auth-modal" class="modal glass-panel" style="max-width:420px;">
+    <div class="panel-header">
+      <h3 class="panel-title" id="auth-modal-title">Sign In</h3>
+      <button id="auth-close-btn" class="close-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="panel-body">
+      <!-- Login Form -->
+      <div id="login-form-container" class="auth-panel">
+        <form id="login-form">
+          <div class="form-group" style="margin-bottom:16px;">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" class="form-input" required placeholder="john@example.com">
+          </div>
+          <div class="form-group" style="margin-bottom:20px;">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" class="form-input" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn-submit">Sign In</button>
+        </form>
+        <p class="auth-toggle">Don't have an account? <span id="toggle-to-register">Register Here</span></p>
+      </div>
+
+      <!-- Registration Form -->
+      <div id="register-form-container" class="auth-panel" style="display:none;">
+        <form id="register-form">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label for="register-name">Full Name *</label>
+            <input type="text" id="register-name" class="form-input" required placeholder="John Doe">
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label for="register-phone">Mobile Number *</label>
+            <input type="tel" id="register-phone" class="form-input" required placeholder="1234567890">
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label for="register-email">Email Address *</label>
+            <input type="email" id="register-email" class="form-input" required placeholder="john@example.com">
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label for="register-password">Password *</label>
+            <input type="password" id="register-password" class="form-input" required placeholder="••••••••">
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">
+            Note: Address fields can be configured inside your checkout or account profile.
+          </div>
+          <button type="submit" class="btn-submit">Register Account</button>
+        </form>
+        <p class="auth-toggle">Already have an account? <span id="toggle-to-login">Sign In Here</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="product-detail-backdrop" class="backdrop"></div>
+  <div id="product-detail-modal" class="modal glass-panel">
+    <button id="product-detail-close-btn" class="close-btn" style="position:absolute; top:16px; right:16px; z-index:20;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line></svg>
+    </button>
+    <div class="modal-content">
+      <!-- Left side image -->
+      <div class="modal-left">
+        <div class="modal-img-wrap">
+          <img id="detail-product-img" src="" alt="Product Image">
+        </div>
+      </div>
+      <!-- Right side details -->
+      <div class="modal-right">
+        <span id="detail-product-brand" class="modal-brand">Brand Name</span>
+        <h2 id="detail-product-name" class="modal-name">Product Name</h2>
+        
+        <div class="modal-rating-row">
+          <div id="detail-product-rating" class="modal-stars">
+            <!-- Stars rendered dynamically -->
+          </div>
+          <span style="font-size:14px; color:var(--text-secondary);" id="detail-product-rating-val">4.8 / 5.0</span>
+        </div>
+
+        <p id="detail-product-desc" class="modal-desc">Detailed product description goes here...</p>
+
+        <div class="modal-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Quantity / Weight</span>
+            <span id="detail-product-weight" class="meta-value">1 kg</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Availability</span>
+            <span id="detail-product-stock" class="meta-value">100 in stock</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Expiry Date</span>
+            <span id="detail-product-expiry" class="meta-value">2026-08-30</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Product ID</span>
+            <span id="detail-product-id" class="meta-value">101</span>
+          </div>
+        </div>
+
+        <div class="modal-price-row">
+          <span id="detail-product-price" class="modal-price">$0.00</span>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <!-- Simple quantity selector inside modal -->
+            <div class="quantity-controller">
+              <button id="modal-qty-minus" class="quantity-btn">-</button>
+              <span id="modal-qty-val" class="quantity-val">1</span>
+              <button id="modal-qty-plus" class="quantity-btn">+</button>
+            </div>
+            <button id="modal-add-to-cart-btn" class="btn-primary" style="padding:12px 24px;">Add To Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frequently Purchased Together Suggestions Section -->
+      <div class="suggestions-box">
+        <h4 class="suggestions-title">Frequently Purchased Together</h4>
+        <div id="detail-product-suggestions" class="suggestions-grid">
+          <!-- Suggestion Cards loaded via app.js -->
+        </div>
+      </div>
+
+      <!-- Reviews Section -->
+      <div class="reviews-section">
+        <div class="reviews-header">
+          <h4>Customer Reviews & Ratings</h4>
+          <span id="reviews-avg-rating" style="font-weight:700; color:var(--accent);">★ 4.8 (3 Reviews)</span>
+        </div>
+        <div id="detail-reviews-list" class="reviews-list">
+          <!-- Dynamically Loaded Reviews -->
+        </div>
+        <!-- Write Review Form -->
+        <div class="review-form">
+          <textarea id="new-review-text" placeholder="Write your review here..."></textarea>
+          <div class="review-form-footer">
+            <div class="rating-select" id="new-review-rating-stars">
+              <button class="rating-star-btn active" data-rating="1">★</button>
+              <button class="rating-star-btn active" data-rating="2">★</button>
+              <button class="rating-star-btn active" data-rating="3">★</button>
+              <button class="rating-star-btn active" data-rating="4">★</button>
+              <button class="rating-star-btn active" data-rating="5">★</button>
+            </div>
+            <button id="submit-review-btn" class="btn-primary" style="padding:10px 20px; font-size:13px;">Submit Review</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN ADD/EDIT PRODUCT MODAL -->
+  <div id="admin-product-backdrop" class="backdrop"></div>
+  <div id="admin-product-modal" class="modal glass-panel" style="max-width:550px;">
+    <div class="panel-header">
+      <h3 class="panel-title" id="admin-product-modal-title">Add New Product</h3>
+      <button id="admin-product-close-btn" class="close-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="panel-body">
+      <form id="admin-product-form">
+        <input type="hidden" id="admin-prod-id">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label for="admin-prod-name">Product Name *</label>
+          <input type="text" id="admin-prod-name" class="form-input" required placeholder="e.g. Organic Red Apples">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="admin-prod-category">Category *</label>
+            <select id="admin-prod-category" class="form-input" required>
+              <!-- Populated via Javascript -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="admin-prod-brand">Brand Name *</label>
+            <input type="text" id="admin-prod-brand" class="form-input" required placeholder="e.g. Fresh Orchard">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="admin-prod-price">Price ($) *</label>
+            <input type="number" id="admin-prod-price" class="form-input" required step="0.01" min="0.01" placeholder="2.99">
+          </div>
+          <div class="form-group">
+            <label for="admin-prod-stock">Stock Quantity *</label>
+            <input type="number" id="admin-prod-stock" class="form-input" required min="0" placeholder="100">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="admin-prod-weight">Weight / Quantity *</label>
+            <input type="text" id="admin-prod-weight" class="form-input" required placeholder="e.g. 1 kg, 500 g, 12-pack">
+          </div>
+          <div class="form-group">
+            <label for="admin-prod-expiry">Expiry Date</label>
+            <input type="date" id="admin-prod-expiry" class="form-input">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label for="admin-prod-image">Image URL</label>
+          <input type="url" id="admin-prod-image" class="form-input" placeholder="https://images.unsplash.com/...">
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="admin-prod-desc">Description</label>
+          <textarea id="admin-prod-desc" class="form-input" style="min-height:80px; resize:vertical;" placeholder="Write a short description of the product..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit" id="admin-product-submit-btn">Save Product</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ORDER SUCCESS MODAL -->
+  <div id="success-backdrop" class="backdrop"></div>
+  <div id="success-modal" class="modal glass-panel" style="max-width:400px; text-align:center;">
+    <div class="panel-body" style="padding: 40px 30px;">
+      <div style="width: 72px; height: 72px; border-radius: var(--radius-full); background: rgba(16, 185, 129, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+      </div>
+      <h2 style="font-size:24px; font-weight:800; margin-bottom:12px; color:var(--text-primary);">Order Placed!</h2>
+      <p style="color:var(--text-secondary); margin-bottom:24px; font-size:15px; line-height:1.5;">Thank you for shopping with FreshMart. Your order has been placed and is being prepared.</p>
+      <div style="background:var(--bg-primary); color:var(--text-primary); padding:12px; border-radius:var(--radius-md); font-weight:600; margin-bottom:30px;">
+        Order Tracking ID: #<span id="success-order-id">10001</span>
+      </div>
+      <button id="success-track-btn" class="btn-primary" style="width:100%; justify-content:center;">Track Your Order</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-content">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+        </svg>
+        FreshMart Grocery
+      </div>
+      <div class="footer-text">
+        &copy; 2026 FreshMart Grocery. All rights reserved. Created for Antigravity Project.
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
